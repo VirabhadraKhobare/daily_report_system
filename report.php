@@ -50,9 +50,7 @@
                 <th>To Date &amp; Time</th>
             </tr>
         </thead>
-        <tbody id="reportTableBody">
-            <!-- Rows are rendered dynamically by js/report.js -->
-        </tbody>
+        <tbody id="reportTableBody"></tbody>
     </table>
 
     <script src="js/report.js"></script>

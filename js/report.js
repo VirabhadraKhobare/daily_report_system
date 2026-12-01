@@ -1,4 +1,3 @@
-// Client-side list storing saved reports in browser memory
 var reportsList = [];
 
 window.onload = function () {
@@ -21,7 +20,6 @@ window.onload = function () {
     renderTable();
 };
 
-// Sanitize text before printing into HTML table (prevents HTML/script injection)
 function sanitizeText(text) {
     return String(text)
         .replace(/&/g, "&amp;")
@@ -69,7 +67,6 @@ function checkDateRange() {
 }
 
 function onSubmit() {
-    // 1. Read and sanitize (trim) inputs
     var employeeId   = document.getElementById("employee_id").value.trim();
     var projectId    = document.getElementById("project_id").value.trim();
     var activityName = document.getElementById("activity_name").value.trim();
@@ -78,7 +75,6 @@ function onSubmit() {
     var dateFrom     = document.getElementById("date_from").value.trim();
     var dateTo       = document.getElementById("date_to").value.trim();
 
-    // 2. Client-side required and range validations
     if (employeeId === "" || projectId === "" || activityName === "" || particular === "") {
         showMessage("red", "Please fill in all fields.");
         return;
@@ -104,7 +100,6 @@ function onSubmit() {
     var newFromTime = new Date(dateFrom).getTime();
     var newToTime   = new Date(dateTo).getTime();
 
-    // 3. Exact duplicate check (Employee ID + Project ID + same From & To date-time) -> Warning & Update
     for (var i = 0; i < reportsList.length; i++) {
         var row = reportsList[i];
         var sameEmp  = row.employee_id.toLowerCase() === employeeId.toLowerCase();
@@ -124,7 +119,6 @@ function onSubmit() {
         }
     }
 
-    // 4. Time-span overlap check (e.g. 09:00 AM - 11:00 AM blocks 10:00 AM - 11:00 AM)
     for (var j = 0; j < reportsList.length; j++) {
         var existing = reportsList[j];
         var matchEmp  = existing.employee_id.toLowerCase() === employeeId.toLowerCase();
@@ -141,7 +135,6 @@ function onSubmit() {
         }
     }
 
-    // 5. Add new record to client-side list and update table
     var nextId = reportsList.length > 0 ? reportsList[0].id + 1 : 1;
 
     var newRow = {
