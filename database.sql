@@ -1,9 +1,7 @@
 CREATE DATABASE IF NOT EXISTS daily_report_db;
 USE daily_report_db;
 
-DROP TABLE IF EXISTS daily_reports;
-
-CREATE TABLE daily_reports (
+CREATE TABLE IF NOT EXISTS daily_reports (
     id INT AUTO_INCREMENT PRIMARY KEY,
     employee_id VARCHAR(50) NOT NULL,
     project_id VARCHAR(50) NOT NULL,

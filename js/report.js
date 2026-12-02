@@ -1,48 +1,37 @@
-var reportsList = [];
-
 window.onload = function () {
-    var saveBtn     = document.getElementById("saveBtn");
+    var saveBtn = document.getElementById("saveBtn");
     var workPercent = document.getElementById("work_percent");
-    var dateTo      = document.getElementById("date_to");
+    var dateTo = document.getElementById("date_to");
 
     if (workPercent) {
         workPercent.onblur = checkWorkPercent;
     }
-
     if (dateTo) {
         dateTo.onchange = checkDateRange;
     }
-
     if (saveBtn) {
         saveBtn.onclick = onSubmit;
     }
-
-    renderTable();
 };
 
-function sanitizeText(text) {
-    return String(text)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-}
-
-function formatDateTime(dt) {
-    return dt.replace("T", " ");
-}
-
 function checkWorkPercent() {
-    var val = document.getElementById("work_percent").value.trim();
+    var input = document.getElementById("work_percent");
+    var val   = input.value.trim();
+
     if (val === "") {
         return false;
+        showMessage("w3-text-red", "Work % is required.");
     }
+
     var num = parseFloat(val);
-    if (isNaN(num) || num < 0.1 || num > 100) {
-        showMessage("red", "Work % must be between 0.1% and 100%.");
+    var min = parseFloat(input.min);
+    var max = parseFloat(input.max);
+
+    if (isNaN(num) || num < min || num > max) {
+        showMessage("w3-text-red", "Work % must be between " + min + "% and " + max + "%.");
         return false;
     }
+
     showMessage("", "");
     return true;
 }
@@ -55,144 +44,71 @@ function checkDateRange() {
         return false;
     }
 
-    var fromTime = new Date(fromVal).getTime();
-    var toTime   = new Date(toVal).getTime();
-
-    if (toTime <= fromTime) {
-        showMessage("red", "To Date & Time must be greater than From Date & Time.");
+    if (new Date(toVal).getTime() <= new Date(fromVal).getTime()) {
+        showMessage("w3-text-red", "To Date & Time must be greater than From Date & Time.");
         return false;
     }
+
     showMessage("", "");
     return true;
 }
 
 function onSubmit() {
-    var employeeId   = document.getElementById("employee_id").value.trim();
-    var projectId    = document.getElementById("project_id").value.trim();
-    var activityName = document.getElementById("activity_name").value.trim();
-    var particular   = document.getElementById("particular").value.trim();
-    var workPercent  = document.getElementById("work_percent").value.trim();
-    var dateFrom     = document.getElementById("date_from").value.trim();
-    var dateTo       = document.getElementById("date_to").value.trim();
+    var section  = document.getElementById("reportSection");
+    var controls = section.querySelectorAll("input, select, textarea");
+    var formData = new FormData();
 
-    if (employeeId === "" || projectId === "" || activityName === "" || particular === "") {
-        showMessage("red", "Please fill in all fields.");
-        return;
-    }
+    // 1. Dynamically read, trim, and check every field inside #reportSection
+    for (var i = 0; i < controls.length; i++) {
+        var field = controls[i];
+        var val   = field.value.trim();
 
-    if (!checkWorkPercent()) {
-        if (workPercent === "") {
-            showMessage("red", "Please enter Work % between 0.1% and 100%.");
-        }
-        return;
-    }
-
-    if (dateFrom === "" || dateTo === "") {
-        showMessage("red", "Please select both From Date & Time and To Date & Time.");
-        return;
-    }
-
-    if (!checkDateRange()) {
-        return;
-    }
-
-    var percentNum  = parseFloat(workPercent);
-    var newFromTime = new Date(dateFrom).getTime();
-    var newToTime   = new Date(dateTo).getTime();
-
-    for (var i = 0; i < reportsList.length; i++) {
-        var row = reportsList[i];
-        var sameEmp  = row.employee_id.toLowerCase() === employeeId.toLowerCase();
-        var sameProj = row.project_id.toLowerCase() === projectId.toLowerCase();
-
-        if (sameEmp && sameProj && row.date_from === dateFrom && row.date_to === dateTo) {
-            reportsList[i].activity_name = activityName;
-            reportsList[i].particular    = particular;
-            reportsList[i].work_percent  = percentNum;
-
-            renderTable();
-            showMessage(
-                "orange",
-                "Warning: Duplicate period found for Employee ID " + employeeId + " on Project " + projectId + ". Existing record updated."
-            );
+        if (val === "") {
+            showMessage("w3-text-red", "Please fill in all fields before saving.");
+            field.focus();
             return;
         }
+
+        formData.append(field.id, val);
     }
 
-    for (var j = 0; j < reportsList.length; j++) {
-        var existing = reportsList[j];
-        var matchEmp  = existing.employee_id.toLowerCase() === employeeId.toLowerCase();
-        var matchProj = existing.project_id.toLowerCase() === projectId.toLowerCase();
-
-        if (matchEmp && matchProj) {
-            var oldFromTime = new Date(existing.date_from).getTime();
-            var oldToTime   = new Date(existing.date_to).getTime();
-
-            if (oldFromTime < newToTime && oldToTime > newFromTime) {
-                showMessage("red", "You cannot add another task in an overlapping time period.");
-                return;
-            }
-        }
-    }
-
-    var nextId = reportsList.length > 0 ? reportsList[0].id + 1 : 1;
-
-    var newRow = {
-        id: nextId,
-        employee_id: employeeId,
-        project_id: projectId,
-        activity_name: activityName,
-        particular: particular,
-        work_percent: percentNum,
-        date_from: dateFrom,
-        date_to: dateTo
-    };
-
-    reportsList.unshift(newRow);
-    renderTable();
-    clearInputs();
-    showMessage("green", "Report saved successfully for Employee ID: " + employeeId);
-}
-
-function renderTable() {
-    var tbody = document.getElementById("reportTableBody");
-    if (!tbody) return;
-
-    if (reportsList.length === 0) {
-        tbody.innerHTML = "<tr><td colspan='8'>No data found.</td></tr>";
+    // 2. Run range and date-order checks
+    if (!checkWorkPercent() || !checkDateRange()) {
         return;
     }
 
-    var html = "";
-    for (var i = 0; i < reportsList.length; i++) {
-        var r = reportsList[i];
-        html += "<tr>";
-        html += "<td>" + r.id + "</td>";
-        html += "<td>" + sanitizeText(r.employee_id) + "</td>";
-        html += "<td>" + sanitizeText(r.project_id) + "</td>";
-        html += "<td>" + sanitizeText(r.activity_name) + "</td>";
-        html += "<td>" + sanitizeText(r.particular) + "</td>";
-        html += "<td>" + sanitizeText(r.work_percent) + "%</td>";
-        html += "<td>" + sanitizeText(formatDateTime(r.date_from)) + "</td>";
-        html += "<td>" + sanitizeText(formatDateTime(r.date_to)) + "</td>";
-        html += "</tr>";
-    }
+    // 3. Send to report.php for MySQL duplicate/overlap validation and saving
+    showMessage("w3-text-blue", "Saving...");
 
-    tbody.innerHTML = html;
+    fetch(window.location.href, {
+        method: "POST",
+        body: formData
+    })
+    .then(function (response) {
+        return response.json();
+    })
+    .then(function (data) {
+        if (data.status === "success") {
+            showMessage("w3-text-green", data.message);
+            setTimeout(function () {
+                location.reload();
+            }, 900);
+        } else if (data.status === "warning") {
+            showMessage("w3-text-orange", data.message);
+            setTimeout(function () {
+                location.reload();
+            }, 1400);
+        } else {
+            showMessage("w3-text-red", data.message);
+        }
+    })
+    .catch(function () {
+        showMessage("w3-text-red", "Error connecting to server.");
+    });
 }
 
-function showMessage(color, text) {
+function showMessage(w3ColorClass, text) {
     var box = document.getElementById("status-box");
-    box.style.color = color;
+    box.className = "w3-panel w3-white w3-border w3-round " + w3ColorClass;
     box.innerHTML = text;
-}
-
-function clearInputs() {
-    document.getElementById("employee_id").value = "";
-    document.getElementById("project_id").value = "";
-    document.getElementById("activity_name").value = "";
-    document.getElementById("particular").value = "";
-    document.getElementById("work_percent").value = "";
-    document.getElementById("date_from").value = "";
-    document.getElementById("date_to").value = "";
 }
