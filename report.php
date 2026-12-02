@@ -167,7 +167,7 @@ $table_result = mysqli_query($con, $table_sql);
                 </div>
 
                 <div class="w3-half w3-margin-bottom">
-                    <label><b>Work % (0.1% to 100%):</b></label>
+                    <label><b>Work %:</b></label>
                     <input type="number" id="work_percent" class="w3-input w3-border w3-round" step="0.1" min="0.1" max="100">
                 </div>
             </div>
