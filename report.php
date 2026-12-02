@@ -1,13 +1,10 @@
 <?php
 include("dal/dal_db.php");
 
-// 6 Sample Employee IDs (IDs only)
 $employees = array("EMP01", "EMP02", "EMP03", "EMP04", "EMP05", "EMP06");
 
-// 6 Sample Project IDs (IDs only)
 $projects = array("PROJ101", "PROJ102", "PROJ103", "PROJ104", "PROJ105", "PROJ106");
 
-// Handle AJAX Save / Update
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     header("Content-Type: application/json");
 
@@ -26,7 +23,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $date_to .= ":00";
     }
 
-    // Sanitize inputs before SQL queries
     $emp_sql  = mysqli_real_escape_string($con, $employee_id);
     $proj_sql = mysqli_real_escape_string($con, $project_id);
     $act_sql  = mysqli_real_escape_string($con, $activity_name);
@@ -35,7 +31,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $from_sql = mysqli_real_escape_string($con, $date_from);
     $to_sql   = mysqli_real_escape_string($con, $date_to);
 
-    // 1. Exact duplicate check -> Warning & Update
     $exact_sql = "SELECT id FROM daily_reports
                   WHERE employee_id = '$emp_sql'
                     AND project_id = '$proj_sql'
@@ -67,7 +62,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         exit;
     }
 
-    // 2. Time-span overlap check across ALL projects for the same employee
     $overlap_sql = "SELECT id, project_id, date_from, date_to FROM daily_reports
                     WHERE employee_id = '$emp_sql'
                       AND date_from < '$to_sql'
@@ -85,7 +79,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         exit;
     }
 
-    // 3. Insert new employee row into MySQL
     $insert_sql = "INSERT INTO daily_reports
                    (employee_id, project_id, activity_name, particular, work_percent, date_from, date_to)
                    VALUES
@@ -104,7 +97,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     exit;
 }
 
-// Fetch saved rows
 $table_sql = "SELECT employee_id, project_id, activity_name, particular, work_percent, date_from, date_to
               FROM daily_reports
               ORDER BY id DESC";
@@ -119,22 +111,18 @@ $table_result = mysqli_query($con, $table_sql);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Daily Employee Report</title>
-    <!-- W3.CSS Link -->
     <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
 </head>
 <body class="w3-light-grey">
 
-    <!-- Top Header Bar -->
     <div class="w3-container w3-blue w3-padding">
         <h2>Daily Employee Work Report</h2>
     </div>
 
     <div class="w3-container w3-margin-top">
 
-        <!-- Status Message Area -->
         <div id="status-box" class="w3-panel w3-white w3-border w3-round" style="font-weight: bold;"></div>
 
-        <!-- Employee Input Card (No <form> tag) -->
         <div id="reportSection" class="w3-card-4 w3-white w3-padding-large w3-round">
             <h4 class="w3-text-blue">Add Daily Work Entry</h4>
 
@@ -192,7 +180,6 @@ $table_result = mysqli_query($con, $table_sql);
             <button type="button" id="saveBtn" class="w3-button w3-green w3-round w3-margin-top">Save Report</button>
         </div>
 
-        <!-- Saved Reports Table -->
         <div class="w3-card-4 w3-white w3-padding-large w3-round w3-margin-top w3-margin-bottom">
             <h4 class="w3-text-blue">Saved Reports</h4>
 

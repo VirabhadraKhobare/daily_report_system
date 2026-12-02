@@ -58,7 +58,6 @@ function onSubmit() {
     var controls = section.querySelectorAll("input, select, textarea");
     var formData = new FormData();
 
-    // 1. Dynamically read, trim, and check every field inside #reportSection
     for (var i = 0; i < controls.length; i++) {
         var field = controls[i];
         var val   = field.value.trim();
@@ -72,12 +71,10 @@ function onSubmit() {
         formData.append(field.id, val);
     }
 
-    // 2. Run range and date-order checks
     if (!checkWorkPercent() || !checkDateRange()) {
         return;
     }
 
-    // 3. Send to report.php for MySQL duplicate/overlap validation and saving
     showMessage("w3-text-blue", "Saving...");
 
     fetch(window.location.href, {
