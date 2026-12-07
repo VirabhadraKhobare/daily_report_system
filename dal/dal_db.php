@@ -3,11 +3,6 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// $host = "localhost";
-// $user = "root";
-// $pass = "";
-// $db   = "daily_report_db";
-
 $host = "82.25.121.28";
 $user = "u196873748_report";
 $pass = "SkrmSpL61+";
@@ -20,4 +15,3 @@ if (!$con) {
 }
 
 mysqli_query($con, "set character_set_results='utf8'");
-?>

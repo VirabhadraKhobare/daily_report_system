@@ -1,10 +1,6 @@
 <?php
 include("dal/dal_db.php");
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
 if (!isset($_SESSION["user_id"])) {
     header("Location: login.php");
     exit;
@@ -23,11 +19,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $date_from     = isset($_POST["date_from"]) ? str_replace("T", " ", trim($_POST["date_from"])) : "";
     $date_to       = isset($_POST["date_to"]) ? str_replace("T", " ", trim($_POST["date_to"])) : "";
 
-    if (strlen($date_from) == 16) {
-        $date_from .= ":00";
-    }
-    if (strlen($date_to) == 16) {
-        $date_to .= ":00";
+    // Required field validation (server-side)
+    if (
+        $employee_id == "" || $project_id == "" || $activity_name == "" || $particular == ""
+        || $work_percent <= 0 || $date_from == "" || $date_to == ""
+    ) {
+        echo json_encode(array("status" => "error", "message" => "All fields are required."));
+        exit;
     }
 
     $emp_sql  = mysqli_real_escape_string($con, $employee_id);
@@ -108,9 +106,9 @@ $table_sql = "SELECT employee_id, project_id, activity_name, particular, work_pe
               FROM daily_reports
               ORDER BY id DESC";
 $table_result = mysqli_query($con, $table_sql);
-
-
 ?>
+
+
 <!DOCTYPE html>
 <html>
 
@@ -147,19 +145,13 @@ $table_result = mysqli_query($con, $table_sql);
             <p class="w3-text-grey" style="margin-top:0;">Add daily work entries and view all saved reports.</p>
         </div>
 
-<<<<<<< HEAD
-        <!-- Add entry form -->
-=======
-        <div id="status-box" class="w3-panel w3-white w3-border w3-round" style="font-weight: bold;"></div>
-
->>>>>>> 0fdbf2ac2dfe171fb38c86662cb23b945098204c
         <div id="reportSection" class="w3-card-2 w3-white w3-round-large w3-padding">
             <h4 class="w3-text-indigo">Add Daily Work Entry</h4>
 
             <div class="w3-row-padding" style="margin:0 -16px;">
                 <div class="w3-half w3-margin-bottom">
                     <label class="w3-text-grey"><b>Employee ID</b></label>
-                    <select id="employee_id" class="w3-select w3-border w3-round-large">
+                    <select id="employee_id" class="w3-select w3-border w3-round-large" required>
                         <option value="">-- Select Employee ID --</option>
                         <?php
                         $emp_query = mysqli_query($con, "SELECT employee_id FROM employees ORDER BY employee_id ASC");
@@ -181,7 +173,7 @@ $table_result = mysqli_query($con, $table_sql);
 
                 <div class="w3-half w3-margin-bottom">
                     <label class="w3-text-grey"><b>Project ID</b></label>
-                    <select id="project_id" class="w3-select w3-border w3-round-large">
+                    <select id="project_id" class="w3-select w3-border w3-round-large" required>
                         <option value="">-- Select Project ID --</option>
                         <?php
                         $proj_query = mysqli_query($con, "SELECT project_id FROM projects ORDER BY project_id ASC");
@@ -205,29 +197,29 @@ $table_result = mysqli_query($con, $table_sql);
             <div class="w3-row-padding" style="margin:0 -16px;">
                 <div class="w3-half w3-margin-bottom">
                     <label class="w3-text-grey"><b>Activity</b></label>
-                    <input type="text" id="activity_name" class="w3-input w3-border w3-round-large" placeholder="e.g. API Development">
+                    <input type="text" id="activity_name" class="w3-input w3-border w3-round-large" placeholder="e.g. API Development" required>
                 </div>
 
                 <div class="w3-half w3-margin-bottom">
                     <label class="w3-text-grey"><b>Work %</b></label>
-                    <input type="number" id="work_percent" class="w3-input w3-border w3-round-large" step="0.1" min="0.1" max="100">
+                    <input type="number" id="work_percent" class="w3-input w3-border w3-round-large" step="0.1" min="0.1" max="100" required>
                 </div>
             </div>
 
             <div class="w3-margin-bottom">
                 <label class="w3-text-grey"><b>Particular (Work Details)</b></label>
-                <textarea id="particular" class="w3-input w3-border w3-round-large" rows="3"></textarea>
+                <textarea id="particular" class="w3-input w3-border w3-round-large" rows="3" required></textarea>
             </div>
 
             <div class="w3-row-padding" style="margin:0 -16px;">
                 <div class="w3-half w3-margin-bottom">
                     <label class="w3-text-grey"><b>From Date &amp; Time</b></label>
-                    <input type="datetime-local" id="date_from" class="w3-input w3-border w3-round-large">
+                    <input type="datetime-local" id="date_from" class="w3-input w3-border w3-round-large" required>
                 </div>
 
                 <div class="w3-half w3-margin-bottom">
                     <label class="w3-text-grey"><b>To Date &amp; Time</b></label>
-                    <input type="datetime-local" id="date_to" class="w3-input w3-border w3-round-large">
+                    <input type="datetime-local" id="date_to" class="w3-input w3-border w3-round-large" required>
                 </div>
             </div>
 
@@ -276,8 +268,8 @@ $table_result = mysqli_query($con, $table_sql);
 
     </div>
 
-    <script src="js/report.js"></script>
     <script src="js/login.js"></script>
+    <script src="js/report.js?v=1"></script>
 </body>
 
 </html>

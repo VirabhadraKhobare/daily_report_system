@@ -1,10 +1,4 @@
-<!-- // select employee_id, employee_name, password, is_active from tbl_employee; -->
-<!-- // select employee_id, employee_name, password, is_active from tbl_employee where employee_name = 'admin' and is_active = 1; -->
-
-
 <?php
-include("dal/dal_db.php");
-
 if (isset($_SESSION["user_id"])) {
     if (isset($_SESSION["user_role"]) && $_SESSION["user_role"] === "admin") {
         header("Location: index.php");
@@ -13,7 +7,6 @@ if (isset($_SESSION["user_id"])) {
     }
     exit;
 }
-mysqli_close($con);
 ?>
 <!DOCTYPE html>
 <html>
@@ -31,12 +24,11 @@ mysqli_close($con);
 
         <div class="w3-card-4 w3-white w3-round-xlarge">
             <div class="w3-container w3-indigo w3-center w3-round-xlarge" style="border-radius: 8px 8px 0 0; padding: 24px;">
-                <h2 class="w3-xxlarge"><i class="fa fa-clipboard"></i></h2>
-                <h4 style="margin:4px 0 0 0;"><b>Daily Work Report System</b></h4>
+                <h4 style="margin:0 0 8px 0;"><b>Daily Work Report System</b></h4>
             </div>
 
             <div class="w3-container w3-padding-24">
-                <form id="loginForm" onsubmit="return false;">
+                <form onsubmit="return false;">
                     <label class="w3-text-grey"><b>Employee ID / Username</b></label>
                     <input type="text" id="username" name="username" autocomplete="username"
                         class="w3-input w3-border w3-round-large w3-margin-bottom" placeholder="Enter Employee ID or Name">

@@ -7,17 +7,18 @@ window.onload = function () {
     });
   }
 
+  var saveBtn = document.getElementById("saveBtn");
   var workPercent = document.getElementById("work_percent");
   var dateTo = document.getElementById("date_to");
 
   if (workPercent) {
     workPercent.onblur = checkWorkPercent;
   }
+
   if (dateTo) {
     dateTo.onchange = checkDateRange;
   }
 
-  var saveBtn = document.getElementById("saveBtn");
   if (saveBtn) {
     saveBtn.onclick = onSubmit;
   }
@@ -26,6 +27,7 @@ window.onload = function () {
 function checkWorkPercent() {
   var input = document.getElementById("work_percent");
   var val = input.value.trim();
+
   if (val === "") {
     return false;
   }
@@ -38,12 +40,14 @@ function checkWorkPercent() {
     showMessage("Work % must be between " + min + "% and " + max + "%.");
     return false;
   }
+
   return true;
 }
 
 function checkDateRange() {
   var fromVal = document.getElementById("date_from").value.trim();
   var toVal = document.getElementById("date_to").value.trim();
+
   if (fromVal === "" || toVal === "") {
     return false;
   }
@@ -52,6 +56,7 @@ function checkDateRange() {
     showMessage("To Date & Time must be greater than From Date & Time.");
     return false;
   }
+
   return true;
 }
 
@@ -63,11 +68,13 @@ function onSubmit() {
   for (var i = 0; i < controls.length; i++) {
     var field = controls[i];
     var val = field.value.trim();
+
     if (val === "") {
       showMessage("Please fill in all fields before saving.");
       field.focus();
       return;
     }
+
     formData.append(field.id, val);
   }
 
@@ -85,18 +92,11 @@ function onSubmit() {
       return response.json();
     })
     .then(function (data) {
-      if (data.status === "success") {
-        showMessage(data.message);
+      showMessage(data.message);
+      if (data.status === "success" || data.status === "warning") {
         setTimeout(function () {
           location.reload();
         }, 900);
-      } else if (data.status === "warning") {
-        showMessage(data.message);
-        setTimeout(function () {
-          location.reload();
-        }, 1400);
-      } else {
-        showMessage(data.message);
       }
     })
     .catch(function () {
