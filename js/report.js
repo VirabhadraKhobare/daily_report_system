@@ -1,14 +1,24 @@
 window.onload = function () {
-    var saveBtn = document.getElementById("saveBtn");
+    if (typeof $ !== "undefined" && $.fn.DataTable) {
+        $("#reportsTable").DataTable({
+            order: [],
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50]
+        });
+    }
+
+    var saveBtn     = document.getElementById("saveBtn");
     var workPercent = document.getElementById("work_percent");
-    var dateTo = document.getElementById("date_to");
+    var dateTo      = document.getElementById("date_to");
 
     if (workPercent) {
         workPercent.onblur = checkWorkPercent;
     }
+
     if (dateTo) {
         dateTo.onchange = checkDateRange;
     }
+
     if (saveBtn) {
         saveBtn.onclick = onSubmit;
     }
@@ -20,7 +30,6 @@ function checkWorkPercent() {
 
     if (val === "") {
         return false;
-        showMessage("w3-text-red", "Work % is required.");
     }
 
     var num = parseFloat(val);
