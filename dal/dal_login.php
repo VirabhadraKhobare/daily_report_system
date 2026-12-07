@@ -10,7 +10,6 @@ header("Content-Type: application/json");
 
 $action = isset($_POST["action"]) ? trim($_POST["action"]) : "login";
 
-// --- LOGOUT PROCESS ---
 if ($action === "logout") {
     $_SESSION = array();
     session_unset();
@@ -24,7 +23,6 @@ if ($action === "logout") {
     exit;
 }
 
-// --- LOGIN PROCESS ---
 $username = isset($_POST["username"]) ? trim($_POST["username"]) : "";
 $password = isset($_POST["password"]) ? trim($_POST["password"]) : "";
 
@@ -35,7 +33,6 @@ if ($username == "" || $password == "") {
 
 $user_sql = mysqli_real_escape_string($con, $username);
 
-// Check employee credentials in tbl_employee
 $sql = "SELECT employee_id, employee_name, password, is_active 
         FROM tbl_employee 
         WHERE (employee_id = '$user_sql' OR employee_name = '$user_sql') 
