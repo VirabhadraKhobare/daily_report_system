@@ -12,7 +12,6 @@ if (!isset($_SESSION["user_id"])) {
 
 $is_admin = (isset($_SESSION["user_role"]) && $_SESSION["user_role"] === "admin");
 
-// Handle AJAX Save / Update
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     header("Content-Type: application/json");
 
@@ -128,7 +127,6 @@ $table_result = mysqli_query($con, $table_sql);
 
 <body class="w3-light-grey">
 
-    <!-- Navbar -->
     <div class="w3-bar w3-indigo w3-padding-small">
         <span class="w3-bar-item"><b>Daily Report System</b></span>
         <?php if ($is_admin) { ?>
@@ -152,7 +150,6 @@ $table_result = mysqli_query($con, $table_sql);
 
         <div id="status-box" class="w3-panel w3-white w3-border w3-round" style="font-weight: bold;"></div>
 
-        <!-- Add entry form -->
         <div id="reportSection" class="w3-card-2 w3-white w3-round-large w3-padding">
             <h4 class="w3-text-indigo">Add Daily Work Entry</h4>
 
@@ -223,7 +220,6 @@ $table_result = mysqli_query($con, $table_sql);
             <?php } ?>
         </div>
 
-        <!-- Saved reports table -->
         <div class="w3-card-2 w3-white w3-round-large w3-padding w3-margin-top w3-margin-bottom">
             <h4 class="w3-text-indigo">Saved Reports</h4>
 
