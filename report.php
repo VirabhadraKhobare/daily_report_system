@@ -19,7 +19,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $date_from     = isset($_POST["date_from"]) ? str_replace("T", " ", trim($_POST["date_from"])) : "";
     $date_to       = isset($_POST["date_to"]) ? str_replace("T", " ", trim($_POST["date_to"])) : "";
 
-    // Required field validation (server-side)
     if (
         $employee_id == "" || $project_id == "" || $activity_name == "" || $particular == ""
         || $work_percent <= 0 || $date_from == "" || $date_to == ""
@@ -161,7 +160,6 @@ $table_result = mysqli_query($con, $table_sql);
                                 echo "<option value='$eid'>$eid</option>";
                             }
                         } else {
-                            // Fallback: sample data when the employees table is empty
                             $sample_emp = array("EMP001", "EMP002", "EMP003", "EMP004", "EMP005");
                             foreach ($sample_emp as $se) {
                                 echo "<option value='$se'>$se</option>";
@@ -183,7 +181,6 @@ $table_result = mysqli_query($con, $table_sql);
                                 echo "<option value='$pid'>$pid</option>";
                             }
                         } else {
-                            // Fallback: sample data when the projects table is empty
                             $sample_proj = array("PROJ001", "PROJ002", "PROJ003", "PROJ004", "PROJ005");
                             foreach ($sample_proj as $sp) {
                                 echo "<option value='$sp'>$sp</option>";
