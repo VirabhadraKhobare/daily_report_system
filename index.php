@@ -31,7 +31,6 @@ mysqli_close($con);
 </head>
 <body class="w3-light-grey">
 
-    <!-- Navbar -->
     <div class="w3-bar w3-indigo w3-padding-small">
         <span class="w3-bar-item"><b>Daily Report System</b></span>
         <a href="index.php" class="w3-bar-item w3-button w3-white w3-text-indigo w3-round-large">Home</a>
@@ -44,13 +43,11 @@ mysqli_close($con);
 
     <div class="w3-container" style="max-width: 1100px; margin: auto;">
 
-        <!-- Welcome panel -->
         <div class="w3-panel w3-white w3-round-large w3-card-2 w3-padding">
             <h3 class="w3-text-indigo">Welcome, <?php echo htmlspecialchars($_SESSION["user_name"]); ?></h3>
             <p class="w3-text-grey" style="margin-top:0;">Select a module below to manage employees, projects, or daily work reports.</p>
         </div>
 
-        <!-- Stat cards -->
         <div class="w3-row-padding w3-margin-bottom">
 
             <div class="w3-third w3-margin-bottom">

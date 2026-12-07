@@ -59,7 +59,6 @@ $proj_result = mysqli_query($con, "SELECT project_id, project_name, client_name 
 </head>
 <body class="w3-light-grey">
 
-    <!-- Navbar -->
     <div class="w3-bar w3-indigo w3-padding-small">
         <span class="w3-bar-item"><b>Daily Report System</b></span>
         <a href="index.php" class="w3-bar-item w3-button">Home</a>
@@ -83,7 +82,6 @@ $proj_result = mysqli_query($con, "SELECT project_id, project_name, client_name 
             </div>
         <?php } ?>
 
-        <!-- Create project form -->
         <div class="w3-card-2 w3-white w3-round-large w3-padding">
             <h4 class="w3-text-teal">Create New Project</h4>
 
@@ -110,7 +108,6 @@ $proj_result = mysqli_query($con, "SELECT project_id, project_name, client_name 
             </form>
         </div>
 
-        <!-- Project list -->
         <div class="w3-card-2 w3-white w3-round-large w3-padding w3-margin-top w3-margin-bottom">
             <h4 class="w3-text-teal">Project List</h4>
             <div class="w3-responsive">
@@ -144,7 +141,6 @@ $proj_result = mysqli_query($con, "SELECT project_id, project_name, client_name 
 
     <script src="js/login.js"></script>
 
-    <?php mysqli_close($con); ?>
     <script>
         $(document).ready(function () {
             $("#projTable").DataTable({ order: [], pageLength: 10 });

@@ -59,7 +59,6 @@ $emp_result = mysqli_query($con, "SELECT employee_id, employee_name, department 
 </head>
 <body class="w3-light-grey">
 
-    <!-- Navbar -->
     <div class="w3-bar w3-indigo w3-padding-small">
         <span class="w3-bar-item"><b>Daily Report System</b></span>
         <a href="index.php" class="w3-bar-item w3-button">Home</a>
@@ -83,7 +82,6 @@ $emp_result = mysqli_query($con, "SELECT employee_id, employee_name, department 
             </div>
         <?php } ?>
 
-        <!-- Create employee form -->
         <div class="w3-card-2 w3-white w3-round-large w3-padding">
             <h4 class="w3-text-indigo">Create New Employee</h4>
 
@@ -110,7 +108,6 @@ $emp_result = mysqli_query($con, "SELECT employee_id, employee_name, department 
             </form>
         </div>
 
-        <!-- Employee list -->
         <div class="w3-card-2 w3-white w3-round-large w3-padding w3-margin-top w3-margin-bottom">
             <h4 class="w3-text-indigo">Employee List</h4>
             <div class="w3-responsive">
