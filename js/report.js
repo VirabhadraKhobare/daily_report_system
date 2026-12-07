@@ -1,120 +1,109 @@
 window.onload = function () {
-    if (typeof $ !== "undefined" && $.fn.DataTable) {
-        $("#reportsTable").DataTable({
-            order: [],
-            pageLength: 10,
-            lengthMenu: [5, 10, 25, 50]
-        });
-    }
+  if (typeof $ !== "undefined" && $.fn.DataTable) {
+    $("#reportsTable").DataTable({
+      order: [],
+      pageLength: 10,
+      lengthMenu: [5, 10, 25, 50],
+    });
+  }
 
-    var saveBtn     = document.getElementById("saveBtn");
-    var workPercent = document.getElementById("work_percent");
-    var dateTo      = document.getElementById("date_to");
+  var workPercent = document.getElementById("work_percent");
+  var dateTo = document.getElementById("date_to");
 
-    if (workPercent) {
-        workPercent.onblur = checkWorkPercent;
-    }
+  if (workPercent) {
+    workPercent.onblur = checkWorkPercent;
+  }
+  if (dateTo) {
+    dateTo.onchange = checkDateRange;
+  }
 
-    if (dateTo) {
-        dateTo.onchange = checkDateRange;
-    }
-
-    if (saveBtn) {
-        saveBtn.onclick = onSubmit;
-    }
+  var saveBtn = document.getElementById("saveBtn");
+  if (saveBtn) {
+    saveBtn.onclick = onSubmit;
+  }
 };
 
 function checkWorkPercent() {
-    var input = document.getElementById("work_percent");
-    var val   = input.value.trim();
+  var input = document.getElementById("work_percent");
+  var val = input.value.trim();
+  if (val === "") {
+    return false;
+  }
 
-    if (val === "") {
-        return false;
-    }
+  var num = parseFloat(val);
+  var min = parseFloat(input.min);
+  var max = parseFloat(input.max);
 
-    var num = parseFloat(val);
-    var min = parseFloat(input.min);
-    var max = parseFloat(input.max);
-
-    if (isNaN(num) || num < min || num > max) {
-        showMessage("w3-text-red", "Work % must be between " + min + "% and " + max + "%.");
-        return false;
-    }
-
-    showMessage("", "");
-    return true;
+  if (isNaN(num) || num < min || num > max) {
+    showMessage("Work % must be between " + min + "% and " + max + "%.");
+    return false;
+  }
+  return true;
 }
 
 function checkDateRange() {
-    var fromVal = document.getElementById("date_from").value.trim();
-    var toVal   = document.getElementById("date_to").value.trim();
+  var fromVal = document.getElementById("date_from").value.trim();
+  var toVal = document.getElementById("date_to").value.trim();
+  if (fromVal === "" || toVal === "") {
+    return false;
+  }
 
-    if (fromVal === "" || toVal === "") {
-        return false;
-    }
-
-    if (new Date(toVal).getTime() <= new Date(fromVal).getTime()) {
-        showMessage("w3-text-red", "To Date & Time must be greater than From Date & Time.");
-        return false;
-    }
-
-    showMessage("", "");
-    return true;
+  if (new Date(toVal).getTime() <= new Date(fromVal).getTime()) {
+    showMessage("To Date & Time must be greater than From Date & Time.");
+    return false;
+  }
+  return true;
 }
 
 function onSubmit() {
-    var section  = document.getElementById("reportSection");
-    var controls = section.querySelectorAll("input, select, textarea");
-    var formData = new FormData();
+  var section = document.getElementById("reportSection");
+  var controls = section.querySelectorAll("input, select, textarea");
+  var formData = new FormData();
 
-    for (var i = 0; i < controls.length; i++) {
-        var field = controls[i];
-        var val   = field.value.trim();
-
-        if (val === "") {
-            showMessage("w3-text-red", "Please fill in all fields before saving.");
-            field.focus();
-            return;
-        }
-
-        formData.append(field.id, val);
+  for (var i = 0; i < controls.length; i++) {
+    var field = controls[i];
+    var val = field.value.trim();
+    if (val === "") {
+      showMessage("Please fill in all fields before saving.");
+      field.focus();
+      return;
     }
+    formData.append(field.id, val);
+  }
 
-    if (!checkWorkPercent() || !checkDateRange()) {
-        return;
-    }
+  if (!checkWorkPercent() || !checkDateRange()) {
+    return;
+  }
 
-    showMessage("w3-text-blue", "Saving...");
+  showMessage("Saving...");
 
-    fetch(window.location.href, {
-        method: "POST",
-        body: formData
-    })
+  fetch(window.location.href, {
+    method: "POST",
+    body: formData,
+  })
     .then(function (response) {
-        return response.json();
+      return response.json();
     })
     .then(function (data) {
-        if (data.status === "success") {
-            showMessage("w3-text-green", data.message);
-            setTimeout(function () {
-                location.reload();
-            }, 900);
-        } else if (data.status === "warning") {
-            showMessage("w3-text-orange", data.message);
-            setTimeout(function () {
-                location.reload();
-            }, 1400);
-        } else {
-            showMessage("w3-text-red", data.message);
-        }
+      if (data.status === "success") {
+        showMessage(data.message);
+        setTimeout(function () {
+          location.reload();
+        }, 900);
+      } else if (data.status === "warning") {
+        showMessage(data.message);
+        setTimeout(function () {
+          location.reload();
+        }, 1400);
+      } else {
+        showMessage(data.message);
+      }
     })
     .catch(function () {
-        showMessage("w3-text-red", "Error connecting to server.");
+      showMessage("Error connecting to server.");
     });
 }
 
-function showMessage(w3ColorClass, text) {
-    var box = document.getElementById("status-box");
-    box.className = "w3-panel w3-white w3-border w3-round " + w3ColorClass;
-    box.innerHTML = text;
+function showMessage(text) {
+  alert(text);
 }

@@ -105,13 +105,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     exit;
 }
 
-$emp_dropdown  = mysqli_query($con, "SELECT employee_id FROM employees ORDER BY employee_id ASC");
-$proj_dropdown = mysqli_query($con, "SELECT project_id FROM projects ORDER BY project_id ASC");
-
 $table_sql = "SELECT employee_id, project_id, activity_name, particular, work_percent, date_from, date_to
               FROM daily_reports
               ORDER BY id DESC";
 $table_result = mysqli_query($con, $table_sql);
+
+
 ?>
 <!DOCTYPE html>
 <html>
@@ -150,8 +149,6 @@ $table_result = mysqli_query($con, $table_sql);
             <p class="w3-text-grey" style="margin-top:0;">Add daily work entries and view all saved reports.</p>
         </div>
 
-        <div id="status-box" class="w3-panel w3-white w3-border w3-round" style="font-weight: bold;"></div>
-
         <!-- Add entry form -->
         <div id="reportSection" class="w3-card-2 w3-white w3-round-large w3-padding">
             <h4 class="w3-text-indigo">Add Daily Work Entry</h4>
@@ -162,10 +159,17 @@ $table_result = mysqli_query($con, $table_sql);
                     <select id="employee_id" class="w3-select w3-border w3-round-large">
                         <option value="">-- Select Employee ID --</option>
                         <?php
-                        if ($emp_dropdown && mysqli_num_rows($emp_dropdown) > 0) {
-                            while ($e = mysqli_fetch_assoc($emp_dropdown)) {
+                        $emp_query = mysqli_query($con, "SELECT employee_id FROM employees ORDER BY employee_id ASC");
+                        if ($emp_query && mysqli_num_rows($emp_query) > 0) {
+                            while ($e = mysqli_fetch_assoc($emp_query)) {
                                 $eid = htmlspecialchars($e["employee_id"]);
                                 echo "<option value='$eid'>$eid</option>";
+                            }
+                        } else {
+                            // Fallback: sample data when the employees table is empty
+                            $sample_emp = array("EMP001", "EMP002", "EMP003", "EMP004", "EMP005");
+                            foreach ($sample_emp as $se) {
+                                echo "<option value='$se'>$se</option>";
                             }
                         }
                         ?>
@@ -177,10 +181,17 @@ $table_result = mysqli_query($con, $table_sql);
                     <select id="project_id" class="w3-select w3-border w3-round-large">
                         <option value="">-- Select Project ID --</option>
                         <?php
-                        if ($proj_dropdown && mysqli_num_rows($proj_dropdown) > 0) {
-                            while ($p = mysqli_fetch_assoc($proj_dropdown)) {
+                        $proj_query = mysqli_query($con, "SELECT project_id FROM projects ORDER BY project_id ASC");
+                        if ($proj_query && mysqli_num_rows($proj_query) > 0) {
+                            while ($p = mysqli_fetch_assoc($proj_query)) {
                                 $pid = htmlspecialchars($p["project_id"]);
                                 echo "<option value='$pid'>$pid</option>";
+                            }
+                        } else {
+                            // Fallback: sample data when the projects table is empty
+                            $sample_proj = array("PROJ001", "PROJ002", "PROJ003", "PROJ004", "PROJ005");
+                            foreach ($sample_proj as $sp) {
+                                echo "<option value='$sp'>$sp</option>";
                             }
                         }
                         ?>
@@ -264,121 +275,6 @@ $table_result = mysqli_query($con, $table_sql);
     </div>
 
     <?php mysqli_close($con); ?>
-    <script>
-        window.onload = function() {
-            if (typeof $ !== "undefined" && $.fn.DataTable) {
-                $("#reportsTable").DataTable({
-                    order: [],
-                    pageLength: 10,
-                    lengthMenu: [5, 10, 25, 50]
-                });
-            }
-
-            var workPercent = document.getElementById("work_percent");
-            var dateTo = document.getElementById("date_to");
-
-            if (workPercent) {
-                workPercent.onblur = checkWorkPercent;
-            }
-            if (dateTo) {
-                dateTo.onchange = checkDateRange;
-            }
-
-            var saveBtn = document.getElementById("saveBtn");
-            if (saveBtn) {
-                saveBtn.onclick = onSubmit;
-            }
-        };
-
-        function checkWorkPercent() {
-            var input = document.getElementById("work_percent");
-            var val = input.value.trim();
-            if (val === "") {
-                return false;
-            }
-
-            var num = parseFloat(val);
-            var min = parseFloat(input.min);
-            var max = parseFloat(input.max);
-
-            if (isNaN(num) || num < min || num > max) {
-                showMessage("w3-text-red", "Work % must be between " + min + "% and " + max + "%.");
-                return false;
-            }
-            showMessage("", "");
-            return true;
-        }
-
-        function checkDateRange() {
-            var fromVal = document.getElementById("date_from").value.trim();
-            var toVal = document.getElementById("date_to").value.trim();
-            if (fromVal === "" || toVal === "") {
-                return false;
-            }
-
-            if (new Date(toVal).getTime() <= new Date(fromVal).getTime()) {
-                showMessage("w3-text-red", "To Date & Time must be greater than From Date & Time.");
-                return false;
-            }
-            showMessage("", "");
-            return true;
-        }
-
-        function onSubmit() {
-            var section = document.getElementById("reportSection");
-            var controls = section.querySelectorAll("input, select, textarea");
-            var formData = new FormData();
-
-            for (var i = 0; i < controls.length; i++) {
-                var field = controls[i];
-                var val = field.value.trim();
-                if (val === "") {
-                    showMessage("w3-text-red", "Please fill in all fields before saving.");
-                    field.focus();
-                    return;
-                }
-                formData.append(field.id, val);
-            }
-
-            if (!checkWorkPercent() || !checkDateRange()) {
-                return;
-            }
-
-            showMessage("w3-text-blue", "Saving...");
-
-            fetch(window.location.href, {
-                    method: "POST",
-                    body: formData
-                })
-                .then(function(response) {
-                    return response.json();
-                })
-                .then(function(data) {
-                    if (data.status === "success") {
-                        showMessage("w3-text-green", data.message);
-                        setTimeout(function() {
-                            location.reload();
-                        }, 900);
-                    } else if (data.status === "warning") {
-                        showMessage("w3-text-orange", data.message);
-                        setTimeout(function() {
-                            location.reload();
-                        }, 1400);
-                    } else {
-                        showMessage("w3-text-red", data.message);
-                    }
-                })
-                .catch(function() {
-                    showMessage("w3-text-red", "Error connecting to server.");
-                });
-        }
-
-        function showMessage(w3ColorClass, text) {
-            var box = document.getElementById("status-box");
-            box.className = "w3-panel w3-white w3-border w3-round " + w3ColorClass;
-            box.innerHTML = text;
-        }
-    </script>
 
     <script src="js/login.js"></script>
 </body>
