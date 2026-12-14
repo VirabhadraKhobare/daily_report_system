@@ -1,275 +1,99 @@
 <?php
 include("dal/dal_db.php");
-
 if (!isset($_SESSION["user_id"])) {
     header("Location: login.php");
     exit;
 }
-
-$is_admin = (isset($_SESSION["user_role"]) && $_SESSION["user_role"] === "admin");
-
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    header("Content-Type: application/json");
-
-    $employee_id   = isset($_POST["employee_id"]) ? trim($_POST["employee_id"]) : "";
-    $project_id    = isset($_POST["project_id"]) ? trim($_POST["project_id"]) : "";
-    $activity_name = isset($_POST["activity_name"]) ? trim($_POST["activity_name"]) : "";
-    $particular    = isset($_POST["particular"]) ? trim($_POST["particular"]) : "";
-    $work_percent  = isset($_POST["work_percent"]) ? (float)trim($_POST["work_percent"]) : 0;
-    $date_from     = isset($_POST["date_from"]) ? str_replace("T", " ", trim($_POST["date_from"])) : "";
-    $date_to       = isset($_POST["date_to"]) ? str_replace("T", " ", trim($_POST["date_to"])) : "";
-
-    // Required field validation (server-side)
-    if (
-        $employee_id == "" || $project_id == "" || $activity_name == "" || $particular == ""
-        || $work_percent <= 0 || $date_from == "" || $date_to == ""
-    ) {
-        echo json_encode(array("status" => "error", "message" => "All fields are required."));
-        exit;
-    }
-
-    $emp_sql  = mysqli_real_escape_string($con, $employee_id);
-    $proj_sql = mysqli_real_escape_string($con, $project_id);
-    $act_sql  = mysqli_real_escape_string($con, $activity_name);
-    $part_sql = mysqli_real_escape_string($con, $particular);
-    $pct_sql  = mysqli_real_escape_string($con, $work_percent);
-    $from_sql = mysqli_real_escape_string($con, $date_from);
-    $to_sql   = mysqli_real_escape_string($con, $date_to);
-
-    $exact_sql = "SELECT id FROM daily_reports
-                  WHERE employee_id = '$emp_sql'
-                    AND project_id = '$proj_sql'
-                    AND date_from = '$from_sql'
-                    AND date_to = '$to_sql'
-                  LIMIT 1";
-    $exact_res = mysqli_query($con, $exact_sql);
-
-    if ($exact_res && mysqli_num_rows($exact_res) > 0) {
-        $row = mysqli_fetch_assoc($exact_res);
-        $edit_id = (int)$row["id"];
-
-        $update_sql = "UPDATE daily_reports
-                       SET activity_name = '$act_sql',
-                           particular = '$part_sql',
-                           work_percent = '$pct_sql'
-                       WHERE id = $edit_id";
-
-        if (mysqli_query($con, $update_sql)) {
-            mysqli_close($con);
-            echo json_encode(array(
-                "status" => "warning",
-                "message" => "Warning: Duplicate time period found for $employee_id on $project_id. Existing record updated."
-            ));
-        } else {
-            mysqli_close($con);
-            echo json_encode(array("status" => "error", "message" => "Error updating existing record."));
-        }
-        exit;
-    }
-
-    $overlap_sql = "SELECT id, project_id, date_from, date_to FROM daily_reports
-                    WHERE employee_id = '$emp_sql'
-                      AND date_from < '$to_sql'
-                      AND date_to > '$from_sql'
-                    LIMIT 1";
-    $overlap_res = mysqli_query($con, $overlap_sql);
-
-    if ($overlap_res && mysqli_num_rows($overlap_res) > 0) {
-        $busy = mysqli_fetch_assoc($overlap_res);
-        mysqli_close($con);
-        echo json_encode(array(
-            "status" => "error",
-            "message" => "Employee $employee_id is already assigned to Project " . $busy["project_id"] . " from " . $busy["date_from"] . " to " . $busy["date_to"] . ". Start the next task after that time period ends."
-        ));
-        exit;
-    }
-
-    $insert_sql = "INSERT INTO daily_reports
-                   (employee_id, project_id, activity_name, particular, work_percent, date_from, date_to)
-                   VALUES
-                   ('$emp_sql', '$proj_sql', '$act_sql', '$part_sql', '$pct_sql', '$from_sql', '$to_sql')";
-
-    if (mysqli_query($con, $insert_sql)) {
-        mysqli_close($con);
-        echo json_encode(array(
-            "status" => "success",
-            "message" => "Report saved successfully for Employee ID: $employee_id"
-        ));
-    } else {
-        mysqli_close($con);
-        echo json_encode(array("status" => "error", "message" => "Error while saving report."));
-    }
-    exit;
-}
-
-$table_sql = "SELECT employee_id, project_id, activity_name, particular, work_percent, date_from, date_to
-              FROM daily_reports
-              ORDER BY id DESC";
-$table_result = mysqli_query($con, $table_sql);
 ?>
-
-
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Daily Employee Report</title>
-    <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <?php include 'header.php'; ?>
+    <style>
+        .table-container { max-width: 1100px; margin: 20px auto; }
+        #documentTable_wrapper { margin-top: 20px; }
+    </style>
+    <script src="jquery/report.js"></script>
 </head>
-
-<body class="w3-light-grey">
-
-    <div class="w3-bar w3-indigo w3-padding-small">
-        <span class="w3-bar-item"><b>Daily Report System</b></span>
-        <?php if ($is_admin) { ?>
-            <a href="index.php" class="w3-bar-item w3-button">Home</a>
-            <a href="report.php" class="w3-bar-item w3-button w3-white w3-text-indigo w3-round-large">Daily Report</a>
-            <a href="employees.php" class="w3-bar-item w3-button">Employees</a>
-            <a href="projects.php" class="w3-bar-item w3-button">Projects</a>
-            <span class="w3-bar-item w3-right w3-hide-small">Admin: <b><?php echo htmlspecialchars($_SESSION["user_name"]); ?></b></span>
-        <?php } else { ?>
-            <span class="w3-bar-item w3-right w3-hide-small">User: <b><?php echo htmlspecialchars($_SESSION["user_name"]); ?></b></span>
-        <?php } ?>
-        <button type="button" onclick="onLogoutClick()" class="w3-bar-item w3-button w3-red w3-round-large w3-right">Logout</button>
+<body>
+    <div id="imgLoading" class="w3-overlay w3-text-aqua w3-container" style="display:none;">
+        <i id="gif" class="fa fa-spinner w3-spin w3-display-middle" style="font-size:64px"></i>
     </div>
+    <?php
+    include 'menu.php';
+    include 'dal/dal_load_data.php';
 
-    <div class="w3-container" style="max-width: 1100px; margin: auto;">
+    $employees = get_data("employee_id", "tbl_employee WHERE is_active = 1 ORDER BY employee_id ASC");
+    $projects  = get_data("project_id", "projects ORDER BY project_id ASC");
+    ?>
 
-        <div class="w3-margin-top">
-            <h3 class="w3-text-indigo" style="margin-bottom:4px;">Daily Work Report</h3>
-            <p class="w3-text-grey" style="margin-top:0;">Add daily work entries and view all saved reports.</p>
+    <div class="table-container">
+        <h3 class="w3-center">Daily Employee Work Reports</h3>
+        <div>
+            <button class="w3-margin-bottom w3-button w3-small w3-green w3-right" title="Add" onclick="document.getElementById('modal').style.display='block'">
+                <i class="fa fa-plus fa-fw"></i> Add Work Report
+            </button>
         </div>
+        <div id="documentTableWrapper"></div>
 
-        <div id="reportSection" class="w3-card-2 w3-white w3-round-large w3-padding">
-            <h4 class="w3-text-indigo">Add Daily Work Entry</h4>
+        <!-- W3.CSS Modal Popup -->
+        <div id="modal" class="w3-modal">
+            <div class="w3-modal-content w3-card-4 w3-animate-zoom" style="max-width:550px">
+                <header class="w3-container w3-black w3-bar w3-bottombar">
+                    <span onclick="clear_modal_controls()" class="w3-bar-item w3-button w3-xlarge w3-display-topright">&times;</span>
+                    <span class="w3-bar-item w3-xlarge">Daily Report Form</span>
+                </header>
+                <div class="w3-container">
+                    <input type="hidden" id="reportid" name="reportid" value="0">
 
-            <div class="w3-row-padding" style="margin:0 -16px;">
-                <div class="w3-half w3-margin-bottom">
-                    <label class="w3-text-grey"><b>Employee ID</b></label>
-                    <select id="employee_id" class="w3-select w3-border w3-round-large" required>
+                    <label for="employee_id">Employee ID</label>
+                    <select class="w3-select w3-border" id="employee_id" name="employee_id">
                         <option value="">-- Select Employee ID --</option>
                         <?php
-                        $emp_query = mysqli_query($con, "SELECT employee_id FROM employees ORDER BY employee_id ASC");
-                        if ($emp_query && mysqli_num_rows($emp_query) > 0) {
-                            while ($e = mysqli_fetch_assoc($emp_query)) {
-                                $eid = htmlspecialchars($e["employee_id"]);
+                        if (isset($employees)) {
+                            while ($emp = mysqli_fetch_array($employees)) {
+                                $eid = htmlspecialchars($emp['employee_id']);
                                 echo "<option value='$eid'>$eid</option>";
                             }
-                        } else {
-                            // Fallback: sample data when the employees table is empty
-                            $sample_emp = array("EMP001", "EMP002", "EMP003", "EMP004", "EMP005");
-                            foreach ($sample_emp as $se) {
-                                echo "<option value='$se'>$se</option>";
-                            }
                         }
                         ?>
                     </select>
-                </div>
 
-                <div class="w3-half w3-margin-bottom">
-                    <label class="w3-text-grey"><b>Project ID</b></label>
-                    <select id="project_id" class="w3-select w3-border w3-round-large" required>
+                    <label for="project_id">Project ID</label>
+                    <select class="w3-select w3-border" id="project_id" name="project_id">
                         <option value="">-- Select Project ID --</option>
                         <?php
-                        $proj_query = mysqli_query($con, "SELECT project_id FROM projects ORDER BY project_id ASC");
-                        if ($proj_query && mysqli_num_rows($proj_query) > 0) {
-                            while ($p = mysqli_fetch_assoc($proj_query)) {
-                                $pid = htmlspecialchars($p["project_id"]);
+                        if (isset($projects)) {
+                            while ($proj = mysqli_fetch_array($projects)) {
+                                $pid = htmlspecialchars($proj['project_id']);
                                 echo "<option value='$pid'>$pid</option>";
-                            }
-                        } else {
-                            // Fallback: sample data when the projects table is empty
-                            $sample_proj = array("PROJ001", "PROJ002", "PROJ003", "PROJ004", "PROJ005");
-                            foreach ($sample_proj as $sp) {
-                                echo "<option value='$sp'>$sp</option>";
                             }
                         }
                         ?>
                     </select>
+
+                    <label for="activity_name">Activity</label>
+                    <input class="w3-input w3-border" type="text" id="activity_name" name="activity_name">
+
+                    <label for="particular">Particular</label>
+                    <textarea class="w3-input w3-border" id="particular" name="particular" rows="2"></textarea>
+
+                    <label for="work_percent">Work % (0.1% to 100%)</label>
+                    <input class="w3-input w3-border" type="number" id="work_percent" name="work_percent" step="0.1" min="0.1" max="100">
+
+                    <label for="date_from">From Date &amp; Time</label>
+                    <input class="w3-input w3-border" type="datetime-local" id="date_from" name="date_from">
+
+                    <label for="date_to">To Date &amp; Time</label>
+                    <input class="w3-input w3-border" type="datetime-local" id="date_to" name="date_to">
+
+                    <div class="w3-margin-top w3-margin-bottom">
+                        <button type="button" class="w3-button w3-green" onclick="validate_and_save_report()"><i class="fa fa-check fa-fw"></i> Submit</button>
+                        <button type="button" onclick="clear_modal_controls()" class="w3-button w3-red"><i class="fa fa-times fa-fw"></i> Cancel</button>
+                    </div>
                 </div>
-            </div>
-
-            <div class="w3-row-padding" style="margin:0 -16px;">
-                <div class="w3-half w3-margin-bottom">
-                    <label class="w3-text-grey"><b>Activity</b></label>
-                    <input type="text" id="activity_name" class="w3-input w3-border w3-round-large" placeholder="e.g. API Development" required>
-                </div>
-
-                <div class="w3-half w3-margin-bottom">
-                    <label class="w3-text-grey"><b>Work %</b></label>
-                    <input type="number" id="work_percent" class="w3-input w3-border w3-round-large" step="0.1" min="0.1" max="100" required>
-                </div>
-            </div>
-
-            <div class="w3-margin-bottom">
-                <label class="w3-text-grey"><b>Particular (Work Details)</b></label>
-                <textarea id="particular" class="w3-input w3-border w3-round-large" rows="3" required></textarea>
-            </div>
-
-            <div class="w3-row-padding" style="margin:0 -16px;">
-                <div class="w3-half w3-margin-bottom">
-                    <label class="w3-text-grey"><b>From Date &amp; Time</b></label>
-                    <input type="datetime-local" id="date_from" class="w3-input w3-border w3-round-large" required>
-                </div>
-
-                <div class="w3-half w3-margin-bottom">
-                    <label class="w3-text-grey"><b>To Date &amp; Time</b></label>
-                    <input type="datetime-local" id="date_to" class="w3-input w3-border w3-round-large" required>
-                </div>
-            </div>
-
-            <button type="button" id="saveBtn" class="w3-button w3-green w3-round-large w3-margin-top">Save Report</button>
-            <?php if ($is_admin) { ?>
-                <a href="index.php" class="w3-button w3-light-grey w3-border w3-round-large w3-margin-top w3-margin-left">Back to Home</a>
-            <?php } ?>
-        </div>
-
-        <div class="w3-card-2 w3-white w3-round-large w3-padding w3-margin-top w3-margin-bottom">
-            <h4 class="w3-text-indigo">Saved Reports</h4>
-
-            <div class="w3-responsive">
-                <table id="reportsTable" class="w3-table-all w3-hoverable display" style="width:100%;">
-                    <thead>
-                        <tr class="w3-indigo w3-text-white">
-                            <th>Employee ID</th>
-                            <th>Project ID</th>
-                            <th>Activity</th>
-                            <th>Particular</th>
-                            <th>Work %</th>
-                            <th>From Date &amp; Time</th>
-                            <th>To Date &amp; Time</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php
-                        if ($table_result && mysqli_num_rows($table_result) > 0) {
-                            while ($r = mysqli_fetch_assoc($table_result)) {
-                                echo "<tr>";
-                                echo "<td>" . htmlspecialchars($r["employee_id"]) . "</td>";
-                                echo "<td>" . htmlspecialchars($r["project_id"]) . "</td>";
-                                echo "<td>" . htmlspecialchars($r["activity_name"]) . "</td>";
-                                echo "<td>" . htmlspecialchars($r["particular"]) . "</td>";
-                                echo "<td>" . htmlspecialchars($r["work_percent"]) . "%</td>";
-                                echo "<td>" . htmlspecialchars($r["date_from"]) . "</td>";
-                                echo "<td>" . htmlspecialchars($r["date_to"]) . "</td>";
-                                echo "</tr>";
-                            }
-                        }
-                        ?>
-                    </tbody>
-                </table>
             </div>
         </div>
-
     </div>
-
-    <script src="js/login.js"></script>
-    <script src="js/report.js?v=1"></script>
 </body>
-
 </html>

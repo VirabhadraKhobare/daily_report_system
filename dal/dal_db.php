@@ -15,3 +15,4 @@ if (!$con) {
 }
 
 mysqli_query($con, "set character_set_results='utf8'");
+?>
