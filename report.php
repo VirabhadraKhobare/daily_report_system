@@ -4,109 +4,19 @@ if (!isset($_SESSION["user_id"])) {
     header("Location: login.php");
     exit;
 }
-<<<<<<< HEAD
-=======
-
-$is_admin = (isset($_SESSION["user_role"]) && $_SESSION["user_role"] === "admin");
-
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    header("Content-Type: application/json");
-
-    $employee_id   = isset($_POST["employee_id"]) ? trim($_POST["employee_id"]) : "";
-    $project_id    = isset($_POST["project_id"]) ? trim($_POST["project_id"]) : "";
-    $activity_name = isset($_POST["activity_name"]) ? trim($_POST["activity_name"]) : "";
-    $particular    = isset($_POST["particular"]) ? trim($_POST["particular"]) : "";
-    $work_percent  = isset($_POST["work_percent"]) ? (float)trim($_POST["work_percent"]) : 0;
-    $date_from     = isset($_POST["date_from"]) ? str_replace("T", " ", trim($_POST["date_from"])) : "";
-    $date_to       = isset($_POST["date_to"]) ? str_replace("T", " ", trim($_POST["date_to"])) : "";
-
-    if (
-        $employee_id == "" || $project_id == "" || $activity_name == "" || $particular == ""
-        || $work_percent <= 0 || $date_from == "" || $date_to == ""
-    ) {
-        echo json_encode(array("status" => "error", "message" => "All fields are required."));
-        exit;
-    }
-
-    $emp_sql  = mysqli_real_escape_string($con, $employee_id);
-    $proj_sql = mysqli_real_escape_string($con, $project_id);
-    $act_sql  = mysqli_real_escape_string($con, $activity_name);
-    $part_sql = mysqli_real_escape_string($con, $particular);
-    $pct_sql  = mysqli_real_escape_string($con, $work_percent);
-    $from_sql = mysqli_real_escape_string($con, $date_from);
-    $to_sql   = mysqli_real_escape_string($con, $date_to);
-
-    $exact_sql = "SELECT id FROM daily_reports
-                  WHERE employee_id = '$emp_sql'
-                    AND project_id = '$proj_sql'
-                    AND date_from = '$from_sql'
-                    AND date_to = '$to_sql'
-                  LIMIT 1";
-    $exact_res = mysqli_query($con, $exact_sql);
-
-    if ($exact_res && mysqli_num_rows($exact_res) > 0) {
-        $row = mysqli_fetch_assoc($exact_res);
-        $edit_id = (int)$row["id"];
-
-        $update_sql = "UPDATE daily_reports
-                       SET activity_name = '$act_sql',
-                           particular = '$part_sql',
-                           work_percent = '$pct_sql'
-                       WHERE id = $edit_id";
-
-        if (mysqli_query($con, $update_sql)) {
-            mysqli_close($con);
-            echo json_encode(array(
-                "status" => "warning",
-                "message" => "Warning: Duplicate time period found for $employee_id on $project_id. Existing record updated."
-            ));
-        } else {
-            mysqli_close($con);
-            echo json_encode(array("status" => "error", "message" => "Error updating existing record."));
-        }
-        exit;
-    }
-
-    $overlap_sql = "SELECT id, project_id, date_from, date_to FROM daily_reports
-                    WHERE employee_id = '$emp_sql'
-                      AND date_from < '$to_sql'
-                      AND date_to > '$from_sql'
-                    LIMIT 1";
-    $overlap_res = mysqli_query($con, $overlap_sql);
-
-    if ($overlap_res && mysqli_num_rows($overlap_res) > 0) {
-        $busy = mysqli_fetch_assoc($overlap_res);
-        mysqli_close($con);
-        echo json_encode(array(
-            "status" => "error",
-            "message" => "Employee $employee_id is already assigned to Project " . $busy["project_id"] . " from " . $busy["date_from"] . " to " . $busy["date_to"] . ". Start the next task after that time period ends."
-        ));
-        exit;
-    }
-
-    $insert_sql = "INSERT INTO daily_reports
-                   (employee_id, project_id, activity_name, particular, work_percent, date_from, date_to)
-                   VALUES
-                   ('$emp_sql', '$proj_sql', '$act_sql', '$part_sql', '$pct_sql', '$from_sql', '$to_sql')";
-
-    if (mysqli_query($con, $insert_sql)) {
-        mysqli_close($con);
-        echo json_encode(array(
-            "status" => "success",
-            "message" => "Report saved successfully for Employee ID: $employee_id"
-        ));
-    } else {
-        mysqli_close($con);
-        echo json_encode(array("status" => "error", "message" => "Error while saving report."));
-    }
-    exit;
-}
-
-$table_sql = "SELECT employee_id, project_id, activity_name, particular, work_percent, date_from, date_to
-              FROM daily_reports
-              ORDER BY id DESC";
-$table_result = mysqli_query($con, $table_sql);
->>>>>>> 0f35adbaf494d6ce096db34468e749063704a735
+mysqli_query($con, "CREATE TABLE IF NOT EXISTS daily_reports (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    employee_id VARCHAR(50) NOT NULL,
+    project_id VARCHAR(50) NOT NULL,
+    activity_name VARCHAR(120) NOT NULL,
+    particular TEXT NOT NULL,
+    work_percent DECIMAL(5,2) NOT NULL,
+    date_from DATETIME NOT NULL,
+    date_to DATETIME NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+)");
+mysqli_close($con);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -139,7 +49,6 @@ $table_result = mysqli_query($con, $table_sql);
         </div>
         <div id="documentTableWrapper"></div>
 
-        <!-- W3.CSS Modal Popup -->
         <div id="modal" class="w3-modal">
             <div class="w3-modal-content w3-card-4 w3-animate-zoom" style="max-width:550px">
                 <header class="w3-container w3-black w3-bar w3-bottombar">
@@ -158,14 +67,6 @@ $table_result = mysqli_query($con, $table_sql);
                                 $eid = htmlspecialchars($emp['employee_id']);
                                 echo "<option value='$eid'>$eid</option>";
                             }
-<<<<<<< HEAD
-=======
-                        } else {
-                            $sample_emp = array("EMP001", "EMP002", "EMP003", "EMP004", "EMP005");
-                            foreach ($sample_emp as $se) {
-                                echo "<option value='$se'>$se</option>";
-                            }
->>>>>>> 0f35adbaf494d6ce096db34468e749063704a735
                         }
                         ?>
                     </select>
@@ -179,14 +80,6 @@ $table_result = mysqli_query($con, $table_sql);
                                 $pid = htmlspecialchars($proj['project_id']);
                                 echo "<option value='$pid'>$pid</option>";
                             }
-<<<<<<< HEAD
-=======
-                        } else {
-                            $sample_proj = array("PROJ001", "PROJ002", "PROJ003", "PROJ004", "PROJ005");
-                            foreach ($sample_proj as $sp) {
-                                echo "<option value='$sp'>$sp</option>";
-                            }
->>>>>>> 0f35adbaf494d6ce096db34468e749063704a735
                         }
                         ?>
                     </select>
@@ -215,9 +108,4 @@ $table_result = mysqli_query($con, $table_sql);
         </div>
     </div>
 </body>
-<<<<<<< HEAD
 </html>
-=======
-
-</html>
->>>>>>> 0f35adbaf494d6ce096db34468e749063704a735
