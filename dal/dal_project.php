@@ -2,8 +2,6 @@
 include("dal_db.php");
 include("dal_load_data.php");
 
-$con = mysqli_connect($host, $user, $pass, $db);
-
 if (isset($_POST["get_next_proj_id"])) {
     $sql = "SELECT project_id FROM projects WHERE project_id LIKE 'PROJ%' ORDER BY project_id DESC LIMIT 1";
     //echo $sql;
@@ -15,17 +13,17 @@ if (isset($_POST["get_next_proj_id"])) {
         $next_num = $num + 1;
     }
     echo "PROJ" . str_pad($next_num, 3, "0", STR_PAD_LEFT);
-    mysqli_close($con);
+    // mysqli_close($con);
     exit;
 }
 
 if (isset($_POST["get_projects"])) {
     //echo "SELECT id, project_id, project_name, client_name FROM projects ORDER BY project_id ASC";
-    $output  = '<table id="documentTable" class="display w3-table w3-striped w3-bordered"><thead><tr><th>No records found</th></tr></thead><tbody></tbody></table>';
-    $records = get_data("id, project_id, project_name, client_name", "projects ORDER BY project_id ASC");
+    $project_output  = '<table id="documentTable" class="display w3-table w3-striped w3-bordered"><thead><tr><th>No records found</th></tr></thead><tbody></tbody></table>';
+    $project_records = get_data("id, project_id, project_name, client_name", "projects ORDER BY project_id ASC");
 
-    if (isset($records)) {
-        $output = '<table id="documentTable" class="display w3-table w3-striped w3-bordered">
+    if (isset($project_records)) {
+        $project_output = '<table id="documentTable" class="display w3-table w3-striped w3-bordered">
         <thead>
           <tr>
             <th class="w3-hide">id</th>
@@ -36,9 +34,9 @@ if (isset($_POST["get_projects"])) {
           </tr>
         </thead>
         <tbody>';
-        while ($row = mysqli_fetch_array($records)) {
+        while ($row = mysqli_fetch_array($project_records)) {
             $id = (int)$row["id"];
-            $output .= '<tr id="' . $id . '">
+            $project_output .= '<tr id="' . $id . '">
                 <td class="w3-hide" id="id_' . $id . '">' . $id . '</td>
                 <td id="proj_id_' . $id . '">' . htmlspecialchars($row["project_id"]) . '</td>
                 <td id="proj_name_' . $id . '">' . htmlspecialchars($row["project_name"]) . '</td>
@@ -46,10 +44,10 @@ if (isset($_POST["get_projects"])) {
                 <td><button class="w3-button w3-small w3-blue" title="Edit Project" onclick="edit_project(' . $id . ')"><i class="fa fa-pencil fa-fw"></i></button></td>
             </tr>';
         }
-        $output .= '</tbody></table>';
+        $project_output .= '</tbody></table>';
     }
-    echo $output;
-    mysqli_close($con);
+    echo $project_output;
+    // mysqli_close($con);
     exit;
 }
 
@@ -69,14 +67,14 @@ if (isset($_POST["save_project"])) {
         $chk = mysqli_query($con, $chk_sql);
         if ($chk && mysqli_num_rows($chk) > 0) {
             echo "duplicate";
-            mysqli_close($con);
+            // mysqli_close($con);
             exit;
         }
         $sql = "INSERT INTO projects (project_id, project_name, client_name) VALUES ('$project_id', '$project_name', '$client_name')";
         //echo $sql;
         echo mysqli_query($con, $sql) ? "1" : "0";
     }
-    mysqli_close($con);
+    // mysqli_close($con);
     exit;
 }
 ?>

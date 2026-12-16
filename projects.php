@@ -12,6 +12,7 @@ mysqli_query($con, "CREATE TABLE IF NOT EXISTS projects (
 )");
 mysqli_close($con);
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>

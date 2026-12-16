@@ -27,7 +27,7 @@ function execute_query_and_retunvalue($column, $table_name_where_condition, $ret
         $row = mysqli_fetch_assoc($result);
         return $row[$return_val];
     }
-    mysqli_close($con);
+    // mysqli_close($con);
     return null;
 }
 ?>

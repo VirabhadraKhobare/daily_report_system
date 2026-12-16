@@ -65,6 +65,8 @@ function validate_and_save_employee() {
             var res = response.trim();
             if (res === "duplicate") {
                 alert("Employee ID already exists.");
+            } else if (res === "duplicate_name") {
+                alert("Employee Name already exists. Please use a unique name.");
             } else if (res === "1") {
                 alert("Record saved successfully.");
                 clear_modal_controls();
